@@ -15,6 +15,7 @@ import { MovimentacoesModule } from './modules/movimentacoes/movimentacoes.modul
 import { LocalizacoesModule } from './modules/localizacoes/localizacoes.module';
 import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
 import { RecebimentosModule } from './modules/recebimentos/recebimentos.module';
+import { EstoqueSaldosModule } from './modules/estoque-saldos/estoque.saldos.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { RecebimentosModule } from './modules/recebimentos/recebimentos.module';
     LocalizacoesModule,
     FornecedoresModule,
     RecebimentosModule,
+    EstoqueSaldosModule,
   ],
   controllers: [AppController],
   providers: [AppService],

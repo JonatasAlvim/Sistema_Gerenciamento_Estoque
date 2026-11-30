@@ -41,4 +41,29 @@ export class MovimentacoesController {
  ) {
   return this.movimentacoesService.consultarHistorico(filtros);
  }
+
+ @Get('relatorio/entradas')
+  consultarEntradasPorPeriodo(
+  @Query('dataInicio') dataInicio: string,
+  @Query('dataFim') dataFim: string,
+  ) {
+  return this.movimentacoesService.consultarEntradasPorPeriodo(
+    dataInicio,
+    dataFim,
+  );
+ }
+
+ @Get('relatorio/lucro-mensal')
+ consultarLucroBrutoPorMes(
+  @Query('ano') ano: string,
+  ) {
+  return this.movimentacoesService.consultarLucroBrutoPorMes(
+    Number(ano),
+  );
+ }
+
+ @Get('relatorio/rentabilidade-fornecedor')
+  consultarRentabilidadePorFornecedor() {
+  return this.movimentacoesService.consultarRentabilidadePorFornecedor();
+ }
 }

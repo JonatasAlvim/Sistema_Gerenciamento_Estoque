@@ -120,13 +120,35 @@ export class MovimentacoesService {
     });
   }
 
-async consultarHistorico(
-  filtros: FilterMovimentacoesDto,
-) {
-  return this.movimentacoesRepository.findHistorico(
-    filtros,
+  async consultarHistorico(
+    filtros: FilterMovimentacoesDto,
+  ) {
+    return this.movimentacoesRepository.findHistorico(
+      filtros,
+      this.dataSource.manager,
+    );
+  }
+  
+  async consultarEntradasPorPeriodo(
+    dataInicio: string,
+    dataFim: string,
+  ) {
+    return this.movimentacoesRepository.findEntradasPorPeriodo(
+      dataInicio,
+      dataFim,
+      this.dataSource.manager,
+    );
+  }
+
+  async consultarLucroBrutoPorMes(ano: number) {
+  return this.movimentacoesRepository.findLucroBrutoPorMes(
+    ano,
     this.dataSource.manager,
   );
-}
-
+ }
+ async consultarRentabilidadePorFornecedor() {
+  return this.movimentacoesRepository.findRentabilidadePorFornecedor(
+    this.dataSource.manager,
+  );
+ }
 }

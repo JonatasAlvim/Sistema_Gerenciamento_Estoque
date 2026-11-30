@@ -180,4 +180,88 @@ async findHistorico(
     .getMany();
  }
 
+ async findEntradasPorPeriodo(
+  dataInicio: string,
+  dataFim: string,
+  manager: EntityManager,
+) {
+  return this.findHistorico(
+    {
+      tipo: 'ENTRADA',
+      dataInicio,
+      dataFim,
+    },
+    manager,
+  );
+ }
+
+ async findLucroBrutoPorMes(
+  ano: number,
+  manager: EntityManager,
+) {
+  return manager
+    .getRepository(MovimentacoesEstoque)
+    .createQueryBuilder('mov')
+    .innerJoin('mov.estoquesaldo', 'saldo')
+    .innerJoin('saldo.recebimentoitem', 'item')
+    .select(
+      "TO_CHAR(mov.data_movimentacao, 'YYYY-MM')",
+      'mes',
+    )
+    .addSelect(
+      'SUM((item.preco_venda - item.preco_custo) * mov.quantidade)',
+      'lucro_bruto',
+    )
+    .addSelect(
+      'SUM(item.preco_venda * mov.quantidade)',
+      'total_vendas',
+    )
+    .where('mov.tipo_movimentacao = :tipo', {
+      tipo: 'SAIDA',
+    })
+    .andWhere('EXTRACT(YEAR FROM mov.data_movimentacao) = :ano', {
+      ano,
+    })
+    .groupBy("TO_CHAR(mov.data_movimentacao, 'YYYY-MM')")
+    .orderBy('mes', 'ASC')
+    .getRawMany();
+ }
+
+ async findRentabilidadePorFornecedor(manager: EntityManager) {
+  return manager
+    .getRepository(MovimentacoesEstoque)
+    .createQueryBuilder('mov')
+    .innerJoin('mov.estoquesaldo', 'saldo')
+    .innerJoin('saldo.recebimentoitem', 'item')
+    .innerJoin('item.recebimento', 'recebimento')
+    .innerJoin('recebimento.fornecedor', 'fornecedor')
+    .select('fornecedor.idfornecedor', 'idfornecedor')
+    .addSelect('fornecedor.razao_social', 'fornecedor')
+    .addSelect(
+      'SUM(item.preco_custo * mov.quantidade)',
+      'custo_total',
+    )
+    .addSelect(
+      'SUM(item.preco_venda * mov.quantidade)',
+      'total_vendas',
+    )
+    .addSelect(
+      'SUM((item.preco_venda - item.preco_custo) * mov.quantidade)',
+      'lucro_bruto',
+    )
+    .addSelect(
+      `(
+        SUM((item.preco_venda - item.preco_custo) * mov.quantidade)
+        / NULLIF(SUM(item.preco_custo * mov.quantidade), 0)
+      ) * 100`,
+      'rentabilidade_percentual',
+    )
+    .where('mov.tipo_movimentacao = :tipo', {
+      tipo: 'SAIDA',
+    })
+    .groupBy('fornecedor.idfornecedor')
+    .addGroupBy('fornecedor.razao_social')
+    .orderBy('lucro_bruto', 'DESC')
+    .getRawMany();
+ }
 }
