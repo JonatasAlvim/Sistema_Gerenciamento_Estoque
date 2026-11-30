@@ -117,4 +117,67 @@ export class MovimentacoesRepository {
 
     return resultado.total;
   }
+
+async findHistorico(
+  filtros: {
+    idproduto?: string;
+    idusuario?: string;
+    tipo?: 'ENTRADA' | 'SAIDA' | 'PERDA';
+    quantidade?: string;
+    dataInicio?: string;
+    dataFim?: string;
+  },
+  manager: EntityManager,
+): Promise<MovimentacoesEstoque[]> {
+  const query = manager
+    .getRepository(MovimentacoesEstoque)
+    .createQueryBuilder('mov')
+    .leftJoinAndSelect('mov.usuario', 'usuario')
+    .leftJoinAndSelect('mov.estoquesaldo', 'saldo')
+    .leftJoinAndSelect('saldo.recebimentoitem', 'item')
+    .leftJoinAndSelect('item.lote', 'lote')
+    .leftJoinAndSelect('lote.produto', 'produto');
+
+  if (filtros.idproduto) {
+    query.andWhere('produto.idproduto = :idproduto', {
+      idproduto: filtros.idproduto,
+    });
+  }
+
+  if (filtros.idusuario) {
+    query.andWhere('usuario.idusuario = :idusuario', {
+      idusuario: filtros.idusuario,
+    });
+  }
+
+  if (filtros.tipo) {
+    query.andWhere('mov.tipo_movimentacao = :tipo', {
+      tipo: filtros.tipo,
+    });
+  }
+
+  if (filtros.quantidade) {
+    query.andWhere('mov.quantidade = :quantidade', {
+      quantidade: filtros.quantidade,
+    });
+  }
+
+  if (filtros.dataInicio) {
+    query.andWhere('mov.data_movimentacao >= :dataInicio', {
+      dataInicio: filtros.dataInicio,
+    });
+  }
+
+  if (filtros.dataFim) {
+    query.andWhere(
+      'mov.data_movimentacao < (:dataFim::date + INTERVAL \'1 day\')',
+      { dataFim: filtros.dataFim },
+    );
+  }
+
+  return query
+    .orderBy('mov.data_movimentacao', 'DESC')
+    .getMany();
+ }
+
 }

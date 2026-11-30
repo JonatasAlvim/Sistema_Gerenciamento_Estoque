@@ -9,6 +9,7 @@ import { DataSource } from 'typeorm';
 import { MovimentacoesRepository } from './repositories/movimentacoes.repository';
 import { CreateMovimentacaoDto } from './dto/create-movimentacao.dto';
 import { RecebimentosItens } from '../../entities/recebimentosItens.entity';
+import { FilterMovimentacoesDto } from './dto/filter-movimentacoes.dto';
 
 function toMilesimos(valor: string): bigint {
   const [inteiro, decimal = ''] = valor.split('.');
@@ -118,4 +119,14 @@ export class MovimentacoesService {
       return movimentacao;
     });
   }
+
+async consultarHistorico(
+  filtros: FilterMovimentacoesDto,
+) {
+  return this.movimentacoesRepository.findHistorico(
+    filtros,
+    this.dataSource.manager,
+  );
+}
+
 }

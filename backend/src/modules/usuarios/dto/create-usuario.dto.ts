@@ -2,7 +2,6 @@ import {
   IsEmail,
   IsInt,
   IsNotEmpty,
-  IsOptional,
   IsString,
   Length,
   MaxLength,
@@ -20,7 +19,7 @@ export class CreateUsuarioDto {
   @IsString()
   @Length(11, 11)
   @Matches(/^\d{11}$/, {
-    message: 'CPF deve conter exatamente 11 números.',
+    message: 'CPF deve conter 11 números.',
   })
   cpf: string;
 

@@ -2,15 +2,19 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config'
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigService } from '@nestjs/config';
-import { GeografiaModule } from './modules/geografia/geografia.module';
-import { CategoriasModule } from './modules/categorias/categorias.module';
 
 import { AppService } from './app.service';
 import { AppController } from './app.controller';
+
+import { CategoriasModule } from './modules/categorias/categorias.module';
+import { GeografiaModule } from './modules/geografia/geografia.module';
 import { ProdutosModule } from './modules/produtos/produtos.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 import { AuthModule } from './modules/AuthModule/auth.module';
 import { MovimentacoesModule } from './modules/movimentacoes/movimentacoes.module';
+import { LocalizacoesModule } from './modules/localizacoes/localizacoes.module';
+import { FornecedoresModule } from './modules/fornecedores/fornecedores.module';
+import { RecebimentosModule } from './modules/recebimentos/recebimentos.module';
 
 @Module({
   imports: [
@@ -41,6 +45,9 @@ import { MovimentacoesModule } from './modules/movimentacoes/movimentacoes.modul
     UsuariosModule,
     AuthModule,
     MovimentacoesModule,
+    LocalizacoesModule,
+    FornecedoresModule,
+    RecebimentosModule,
   ],
   controllers: [AppController],
   providers: [AppService],

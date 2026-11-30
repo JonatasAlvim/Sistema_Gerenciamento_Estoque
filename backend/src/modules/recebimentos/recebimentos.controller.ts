@@ -1,0 +1,44 @@
+import {
+  Controller,
+  Get,
+  Param,
+  Post,
+  Body,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+
+import { Request } from 'express';
+
+import { RecebimentosService } from './recebimentos.service';
+import { CreateRecebimentoDto } from './dto/create-recebimento.dto';
+import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
+
+@Controller('recebimentos')
+@UseGuards(JwtAuthGuard)
+export class RecebimentosController {
+  constructor(
+    private readonly recebimentosService: RecebimentosService,
+  ) {}
+
+  @Get()
+  findAll() {
+    return this.recebimentosService.findAll();
+  }
+
+  @Get(':id')
+  findById(@Param('id') id: string) {
+    return this.recebimentosService.findById(id);
+  }
+
+  @Post()
+  create(
+    @Body() data: CreateRecebimentoDto,
+    @Req() request: Request & { user: { idusuario: string } },
+  ) {
+    return this.recebimentosService.create(
+      data,
+      request.user.idusuario,
+    );
+  }
+}

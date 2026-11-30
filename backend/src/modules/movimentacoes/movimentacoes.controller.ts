@@ -4,6 +4,8 @@ import {
   Body,
   UseGuards,
   Req,
+  Get,
+  Query,
 } from '@nestjs/common';
 
 import { Request } from 'express';
@@ -11,6 +13,7 @@ import { Request } from 'express';
 import { MovimentacoesService } from './movimentacoes.service';
 import { CreateMovimentacaoDto } from './dto/create-movimentacao.dto';
 import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
+import { FilterMovimentacoesDto } from './dto/filter-movimentacoes.dto';
 
 @Controller('movimentacoes')
 @UseGuards(JwtAuthGuard)
@@ -31,4 +34,11 @@ export class MovimentacoesController {
       request.user.idusuario,
     );
   }
+
+  @Get()
+  consultarHistorico(
+  @Query() filtros: FilterMovimentacoesDto,
+ ) {
+  return this.movimentacoesService.consultarHistorico(filtros);
+ }
 }
