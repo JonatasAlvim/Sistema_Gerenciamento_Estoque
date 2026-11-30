@@ -71,4 +71,31 @@ export class RecebimentosRepository {
       },
     });
   }
+
+  async findHistoricoCustosPorFornecedor(idfornecedor?: number) {
+  const query = this.dataSource
+    .getRepository(RecebimentosItens)
+    .createQueryBuilder('item')
+    .innerJoin('item.recebimento', 'recebimento')
+    .innerJoin('recebimento.fornecedor', 'fornecedor')
+    .innerJoin('item.lote', 'lote')
+    .innerJoin('lote.produto', 'produto')
+    .select('fornecedor.idfornecedor', 'idfornecedor')
+    .addSelect('fornecedor.razao_social', 'fornecedor')
+    .addSelect('produto.idproduto', 'idproduto')
+    .addSelect('produto.nome', 'produto')
+    .addSelect('lote.numero_lote', 'numero_lote')
+    .addSelect('recebimento.data_recebimento', 'data_recebimento')
+    .addSelect('item.quantidade_recebida', 'quantidade_recebida')
+    .addSelect('item.preco_custo', 'preco_custo')
+    .orderBy('recebimento.data_recebimento', 'DESC');
+
+  if (idfornecedor) {
+    query.andWhere('fornecedor.idfornecedor = :idfornecedor', {
+      idfornecedor,
+    });
+  }
+
+  return query.getRawMany();
+}
 }

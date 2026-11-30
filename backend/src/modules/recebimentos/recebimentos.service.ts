@@ -51,6 +51,20 @@ async findById(id: string) {
   };
 }
 
+async consultarHistoricoCustosPorFornecedor(idfornecedor: number) {
+  const fornecedor = await this.fornecedoresRepository.findById(
+    idfornecedor,
+  );
+
+  if (!fornecedor) {
+    throw new NotFoundException('Fornecedor não encontrado.');
+  }
+
+  return this.recebimentosRepository.findHistoricoCustosPorFornecedor(
+    idfornecedor,
+  );
+}
+
   async create(data: CreateRecebimentoDto, idusuario: string) {
     const fornecedor = await this.fornecedoresRepository.findById(
       Number(data.idfornecedor),

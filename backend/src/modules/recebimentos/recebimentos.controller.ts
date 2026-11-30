@@ -6,6 +6,7 @@ import {
   Body,
   Req,
   UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 
 import { Request } from 'express';
@@ -25,6 +26,15 @@ export class RecebimentosController {
   findAll() {
     return this.recebimentosService.findAll();
   }
+
+  @Get('fornecedor/:idfornecedor/historico-custos')
+  consultarHistoricoCustosPorFornecedor(
+  @Param('idfornecedor', ParseIntPipe) idfornecedor: number,
+  ) {
+  return this.recebimentosService.consultarHistoricoCustosPorFornecedor(
+    idfornecedor,
+  );
+}
 
   @Get(':id')
   findById(@Param('id') id: string) {

@@ -17,6 +17,6 @@ export default new DataSource({
   synchronize: false,
   logging: false,
 
-  entities: ['src/**/*.entity.js'],
+  entities: ['src/**/*.entity.ts'],
   migrations: ['src/database/migrations/*.ts'],
 });
