@@ -2,7 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, Unique, 
 import { Produtos } from "./produtos.entity";
 
 @Entity('lotes')
-@Unique('uk_lot_produto_numero', ['idproduto', 'numero_lote'])
+@Unique('uk_lot_produto_numero', ['produto', 'numero_lote'])
  export class Lotes {
 
     @PrimaryGeneratedColumn('increment', {type: "bigint"})

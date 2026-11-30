@@ -10,6 +10,7 @@ import { AppController } from './app.controller';
 import { ProdutosModule } from './modules/produtos/produtos.module';
 import { UsuariosModule } from './modules/usuarios/usuarios.module';
 import { AuthModule } from './modules/AuthModule/auth.module';
+import { MovimentacoesModule } from './modules/movimentacoes/movimentacoes.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { AuthModule } from './modules/AuthModule/auth.module';
     ProdutosModule,
     UsuariosModule,
     AuthModule,
+    MovimentacoesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
