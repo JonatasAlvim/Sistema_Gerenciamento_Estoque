@@ -4,7 +4,11 @@ import {
   IsIn,
   IsDateString,
   Matches,
+  IsInt,
+  Min,
+  Max,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class FilterMovimentacoesDto {
   @IsOptional()
@@ -31,4 +35,17 @@ export class FilterMovimentacoesDto {
   @IsOptional()
   @IsDateString()
   dataFim?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  pagina?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limite?: number;
 }

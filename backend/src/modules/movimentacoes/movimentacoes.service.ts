@@ -14,10 +14,7 @@ import { FilterMovimentacoesDto } from './dto/filter-movimentacoes.dto';
 function toMilesimos(valor: string): bigint {
   const [inteiro, decimal = ''] = valor.split('.');
 
-  return (
-    BigInt(inteiro) * 1000n +
-    BigInt(decimal.padEnd(3, '0'))
-  );
+  return BigInt(inteiro) * 1000n + BigInt(decimal.padEnd(3, '0'));
 }
 
 @Injectable()
@@ -27,12 +24,8 @@ export class MovimentacoesService {
     private readonly movimentacoesRepository: MovimentacoesRepository,
   ) {}
 
-  async registrarMovimentacao(
-    dto: CreateMovimentacaoDto,
-    idusuario: string,
-  ) {
+  async registrarMovimentacao(dto: CreateMovimentacaoDto, idusuario: string) {
     return this.dataSource.transaction(async (manager) => {
-
       const recebimentoItem = await manager
         .getRepository(RecebimentosItens)
         .findOne({
@@ -45,9 +38,7 @@ export class MovimentacoesService {
         });
 
       if (!recebimentoItem) {
-        throw new NotFoundException(
-          'Item de recebimento não encontrado.',
-        );
+        throw new NotFoundException('Item de recebimento não encontrado.');
       }
 
       const quantidade = toMilesimos(dto.quantidade);
@@ -113,6 +104,8 @@ export class MovimentacoesService {
           dto.tipo,
           dto.quantidade,
           dto.observacao ?? null,
+          dto.motivo ?? null,
+          dto.data_movimentacao,
           manager,
         );
 
@@ -120,19 +113,19 @@ export class MovimentacoesService {
     });
   }
 
-  async consultarHistorico(
-    filtros: FilterMovimentacoesDto,
-  ) {
-    return this.movimentacoesRepository.findHistorico(
-      filtros,
+  async consultarHistorico(filtros: FilterMovimentacoesDto) {
+    const pagina = filtros.pagina ?? 1;
+    const limite = filtros.limite ?? 10;
+
+    const [dados, total] = await this.movimentacoesRepository.findHistorico(
+      { ...filtros, pagina, limite },
       this.dataSource.manager,
     );
+
+    return { dados, total, pagina, limite };
   }
-  
-  async consultarEntradasPorPeriodo(
-    dataInicio: string,
-    dataFim: string,
-  ) {
+
+  async consultarEntradasPorPeriodo(dataInicio: string, dataFim: string) {
     return this.movimentacoesRepository.findEntradasPorPeriodo(
       dataInicio,
       dataFim,
@@ -141,14 +134,14 @@ export class MovimentacoesService {
   }
 
   async consultarLucroBrutoPorMes(ano: number) {
-  return this.movimentacoesRepository.findLucroBrutoPorMes(
-    ano,
-    this.dataSource.manager,
-  );
- }
- async consultarRentabilidadePorFornecedor() {
-  return this.movimentacoesRepository.findRentabilidadePorFornecedor(
-    this.dataSource.manager,
-  );
- }
+    return this.movimentacoesRepository.findLucroBrutoPorMes(
+      ano,
+      this.dataSource.manager,
+    );
+  }
+  async consultarRentabilidadePorFornecedor() {
+    return this.movimentacoesRepository.findRentabilidadePorFornecedor(
+      this.dataSource.manager,
+    );
+  }
 }
