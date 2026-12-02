@@ -40,4 +40,7 @@ export class MovimentacoesEstoque {
 
   @Column({ type: 'text', nullable: true })
   observacao: string | null;
+
+  @Column({ type: 'timestamptz', default: () => 'now()' })
+  registrado_em: Date;
 }
