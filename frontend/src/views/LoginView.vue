@@ -3,13 +3,9 @@
     <v-row align="center" justify="center">
       <v-col cols="12" sm="8" md="5" lg="4">
         <v-card class="pa-6" elevation="4">
-          <v-card-title class="text-h5 text-center">
-            Estoque
-          </v-card-title>
+          <v-card-title class="text-h5 text-center"> Estoque </v-card-title>
 
-          <v-card-subtitle class="text-center mb-4">
-            Entre com suas credenciais
-          </v-card-subtitle>
+          <v-card-subtitle class="text-center mb-4"> Entre com suas credenciais </v-card-subtitle>
 
           <v-card-text>
             <v-form @submit.prevent="entrar">
@@ -31,12 +27,7 @@
                 required
               />
 
-              <v-alert
-                v-if="erro"
-                type="error"
-                density="compact"
-                class="mb-4"
-              >
+              <v-alert v-if="erro" type="error" density="compact" class="mb-4">
                 {{ erro }}
               </v-alert>
 
@@ -51,6 +42,7 @@
               >
                 Entrar
               </v-btn>
+              <v-btn to="/cadastro" variant="text" block class="mt-2"> Criar conta </v-btn>
             </v-form>
           </v-card-text>
         </v-card>
