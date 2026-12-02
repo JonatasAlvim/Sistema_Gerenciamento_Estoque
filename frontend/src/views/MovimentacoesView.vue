@@ -4,7 +4,6 @@
       <h1>Movimentações</h1>
       <p class="mb-4">Entrada, saída e perda de produtos.</p>
 
-      <!-- Formulário -->
       <v-row>
         <v-col cols="12" md="3">
           <v-select
@@ -173,7 +172,15 @@
         @update:options="carregarHistorico"
       >
         <template v-slot:item.data_movimentacao="{ item }">
-          {{ new Date(item.data_movimentacao).toLocaleString('pt-BR') }}
+          {{ new Date(item.data_movimentacao).toLocaleDateString('pt-BR') }}
+        </template>
+
+        <template v-slot:item.registrado_em="{ item }">
+          {{ new Date(item.registrado_em).toLocaleString('pt-BR') }}
+        </template>
+
+        <template v-slot:item.quantidade="{ item }">
+          {{ formatarQuantidade(item.quantidade) }}
         </template>
       </v-data-table-server>
     </v-container>
@@ -184,6 +191,7 @@
 import { toast } from 'vue3-toastify'
 import AppLayout from '@/layouts/AppLayout.vue'
 import api, { mensagemErro } from '@/services/api'
+import { formatarQuantidade } from '@/services/formatar'
 
 export default {
   name: 'MovimentacoesView',
@@ -239,6 +247,7 @@ export default {
         { title: 'Tipo', key: 'motivo', sortable: false },
         { title: 'Quantidade', key: 'quantidade', sortable: false },
         { title: 'Usuário', key: 'usuario.nome', sortable: false },
+        { title: 'Registrado em', key: 'registrado_em', sortable: false },
         { title: 'Observação', key: 'observacao', sortable: false },
       ],
     }
@@ -259,12 +268,12 @@ export default {
   },
 
   methods: {
+    formatarQuantidade,
     trocarOperacao() {
       this.form.motivo = this.motivos[this.form.tipo]?.[0] ?? null
       this.carregarOpcoes()
     },
 
-    // entrada usa os itens já recebidos; saída e perda usam os saldos que existem
     async carregarOpcoes() {
       this.opcao = null
       this.opcoes = []
@@ -278,7 +287,7 @@ export default {
 
         this.opcoes = response.data.map((item: any) => ({
           idrecebimentoItem: item.idrecebimento_item,
-          texto: `Lote ${item.lote.numero_lote} - recebido: ${item.quantidade_recebida}`,
+          texto: `Lote ${item.lote.numero_lote} - recebido: ${formatarQuantidade(item.quantidade_recebida)}`,
         }))
       } else {
         const response = await api.get(`/estoque-saldos/produto/${this.idproduto}`)
@@ -288,7 +297,7 @@ export default {
           .map((saldo: any) => ({
             idrecebimentoItem: saldo.recebimentoitem.idrecebimento_item,
             idlocalizacao: saldo.localizacao.idlocalizacao,
-            texto: `Lote ${saldo.recebimentoitem.lote.numero_lote}, corredor ${saldo.localizacao.corredor} - saldo: ${saldo.quantidade}`,
+            texto: `Lote ${saldo.recebimentoitem.lote.numero_lote}, corredor ${saldo.localizacao.corredor} - saldo: ${formatarQuantidade(saldo.quantidade)}`,
           }))
       }
     },
@@ -304,7 +313,7 @@ export default {
           observacao: this.form.observacao || undefined,
           idrecebimentoItem: this.opcao.idrecebimentoItem,
           idlocalizacao: entrada ? this.idlocalizacao : this.opcao.idlocalizacao,
-          // meio-dia para o dia não mudar por causa do fuso
+
           data_movimentacao: `${this.dataMovimento}T12:00:00-03:00`,
         })
 
@@ -319,7 +328,6 @@ export default {
     },
 
     async carregarHistorico() {
-      // só envia os filtros preenchidos
       const filtros = Object.fromEntries(Object.entries(this.filtros).filter(([, valor]) => valor))
 
       const response = await api.get('/movimentacoes', {
