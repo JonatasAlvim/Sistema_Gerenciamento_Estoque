@@ -114,7 +114,9 @@ export class ProdutosService {
 
     if (codigo_produto && codigo_produto !== produto.codigo_produto) {
       const produtoExistente =
-        await this.produtosRepository.findByCode(codigo_produto);
+        await this.produtosRepository.findByCodeIncludingInactive(
+          codigo_produto,
+        );
 
       if (produtoExistente) {
         throw new ConflictException('Código de produto já cadastrado.');
