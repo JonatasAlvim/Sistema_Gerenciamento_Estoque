@@ -92,6 +92,10 @@
         <v-btn size="small" variant="text" color="primary" @click="editarProduto(item)">
           <span style="font-size: 22px">✎</span>
         </v-btn>
+
+        <v-btn size="small" variant="text" color="error" @click="confirmarExclusao(item)">
+          <v-icon>mdi-delete-outline</v-icon>
+        </v-btn>
       </template>
     </v-data-table>
 
@@ -174,6 +178,27 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <!-- Modal de confirmação de exclusão -->
+    <v-dialog v-model="dialogExcluir" max-width="400">
+      <v-card>
+        <v-card-title>Excluir produto</v-card-title>
+
+        <v-card-text>
+          Deseja realmente desativar o produto
+          <strong>{{ produtoParaExcluir?.nome }}</strong
+          >?
+        </v-card-text>
+
+        <v-card-actions>
+          <v-spacer></v-spacer>
+
+          <v-btn @click="dialogExcluir = false"> Cancelar </v-btn>
+
+          <v-btn color="error" @click="excluirProduto"> Confirmar exclusão </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -188,6 +213,9 @@ export default {
     return {
       dialog: false,
       idProdutoEdicao: null as string | null,
+
+      dialogExcluir: false,
+      produtoParaExcluir: null as any,
 
       filtroNome: '',
       filtroStatus: null as string | null,
@@ -351,6 +379,29 @@ export default {
         perecivel: true,
       }
       this.idProdutoEdicao = null
+    },
+
+    confirmarExclusao(item) {
+      const dados = item.raw || item
+
+      this.produtoParaExcluir = dados
+      this.dialogExcluir = true
+    },
+
+    async excluirProduto() {
+      try {
+        await api.delete(`/produtos/${this.produtoParaExcluir.idproduto}`)
+
+        toast.success('Produto desativado com sucesso!')
+
+        this.dialogExcluir = false
+        this.produtoParaExcluir = null
+
+        await this.carregarProdutos()
+      } catch (error) {
+        console.error('Erro ao excluir produto:', error)
+        toast.error('Não foi possível desativar o produto.')
+      }
     },
   },
 }

@@ -1,23 +1,27 @@
 import './assets/main.css'
 import 'vuetify/styles'
+import 'vue3-toastify/dist/index.css'
+import '@mdi/font/css/materialdesignicons.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import { createVuetify } from 'vuetify'
 import Vue3Toastify, { toast } from 'vue3-toastify'
-import 'vue3-toastify/dist/index.css'
 
 import App from './App.vue'
 import router from './router'
-
 
 const app = createApp(App)
 
 const pinia = createPinia()
 pinia.use(piniaPluginPersistedstate)
 
-const vuetify = createVuetify()
+const vuetify = createVuetify({
+  icons: {
+    defaultSet: 'mdi',
+  },
+})
 
 app.use(pinia)
 app.use(router)
