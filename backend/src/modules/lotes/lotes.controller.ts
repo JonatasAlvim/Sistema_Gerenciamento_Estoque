@@ -4,7 +4,8 @@ import {
   Param,
   Post,
   Body,
-  UseGuards
+  UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 
 import { LotesService } from './lotes.service';
@@ -13,9 +14,7 @@ import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
 @UseGuards(JwtAuthGuard)
 @Controller('lotes')
 export class LotesController {
-  constructor(
-    private readonly lotesService: LotesService,
-  ) {}
+  constructor(private readonly lotesService: LotesService) {}
 
   @Get()
   findAll() {
@@ -23,8 +22,8 @@ export class LotesController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string) {
-    return this.lotesService.findById(id);
+  findById(@Param('id', ParseIntPipe) id: number) {
+    return this.lotesService.findById(String(id));
   }
 
   @Post()

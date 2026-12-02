@@ -27,6 +27,8 @@ interface AuthenticatedRequest extends Request {
     email: string;
   };
 }
+
+@UseGuards(JwtAuthGuard)
 @Controller('produtos')
 export class ProdutosController {
   constructor(private readonly produtosService: ProdutosService) {}
@@ -42,8 +44,8 @@ export class ProdutosController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string) {
-    return this.produtosService.findById(id);
+  findById(@Param('id', ParseIntPipe) id: number) {
+    return this.produtosService.findById(String(id));
   }
 
   @Get(':id/nutricional')
@@ -51,7 +53,6 @@ export class ProdutosController {
     return this.produtosService.findNutricional(String(id));
   }
 
-  @UseGuards(JwtAuthGuard)
   @Post()
   create(
     @Body() createProdutoDto: CreateProdutoDto,
@@ -63,15 +64,16 @@ export class ProdutosController {
     );
   }
 
-  @UseGuards(JwtAuthGuard)
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateProdutoDto: UpdateProdutoDto) {
-    return this.produtosService.update(id, updateProdutoDto);
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateProdutoDto: UpdateProdutoDto,
+  ) {
+    return this.produtosService.update(String(id), updateProdutoDto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.produtosService.remove(id);
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.produtosService.remove(String(id));
   }
 }

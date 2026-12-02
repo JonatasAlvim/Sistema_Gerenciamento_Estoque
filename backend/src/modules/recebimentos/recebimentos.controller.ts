@@ -40,8 +40,8 @@ export class RecebimentosController {
   }
 
   @Get(':id')
-  findById(@Param('id') id: string) {
-    return this.recebimentosService.findById(id);
+  findById(@Param('id', ParseIntPipe) id: number) {
+    return this.recebimentosService.findById(String(id));
   }
 
   @Post()
