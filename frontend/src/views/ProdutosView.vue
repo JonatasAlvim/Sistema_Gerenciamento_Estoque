@@ -1,4 +1,3 @@
-
 <template>
   <v-container fluid>
     <!-- Cabeçalho -->
@@ -9,11 +8,7 @@
       </v-col>
 
       <v-col cols="auto">
-        <v-btn
-          color="primary"
-          prepend-icon="mdi-plus"
-          @click="dialog = true"
-        >
+        <v-btn color="primary" prepend-icon="mdi-plus" @click="abrirCadastro">
           Adicionar produto
         </v-btn>
       </v-col>
@@ -75,13 +70,7 @@
       </v-col>
 
       <v-col cols="12" md="2">
-        <v-btn
-          color="primary"
-          block
-          @click="filtrarProdutos"
-        >
-          Pesquisar
-        </v-btn>
+        <v-btn color="primary" block @click="filtrarProdutos"> Pesquisar </v-btn>
       </v-col>
     </v-row>
 
@@ -93,20 +82,25 @@
       no-data-text="Nenhum produto cadastrado."
     >
       <template v-slot:item.ativo="{ item }">
-        <v-chip
-          :color="item.ativo ? 'success' : 'error'"
-          size="small"
-        >
+        <v-chip :color="item.ativo ? 'success' : 'error'" size="small">
           {{ item.ativo ? 'Ativo' : 'Inativo' }}
         </v-chip>
+      </template>
+
+      <!-- Ações -->
+      <template v-slot:item.acoes="{ item }">
+        <v-btn size="small" variant="text" color="primary" @click="editarProduto(item)">
+          <span style="font-size: 22px">✎</span>
+        </v-btn>
       </template>
     </v-data-table>
 
     <!-- Modal de cadastro -->
     <v-dialog v-model="dialog" max-width="600">
       <v-card>
-        <v-card-title>Adicionar produto</v-card-title>
-
+        <v-card-title>
+          {{ idProdutoEdicao ? 'Editar produto' : 'Adicionar produto' }}
+        </v-card-title>
         <v-card-text>
           <v-row>
             <v-col cols="12" sm="6">
@@ -118,11 +112,7 @@
             </v-col>
 
             <v-col cols="12" sm="6">
-              <v-text-field
-                v-model="produto.nome"
-                label="Nome"
-                variant="outlined"
-              />
+              <v-text-field v-model="produto.nome" label="Nome" variant="outlined" />
             </v-col>
 
             <v-col cols="12">
@@ -179,7 +169,7 @@
           <v-spacer></v-spacer>
           <v-btn @click="dialog = false">Cancelar</v-btn>
           <v-btn color="primary" @click="salvarProduto">
-            Salvar
+            {{ idProdutoEdicao ? 'Atualizar' : 'Salvar' }}
           </v-btn>
         </v-card-actions>
       </v-card>
@@ -189,6 +179,7 @@
 
 <script lang="ts">
 import api from '@/services/api'
+import { toast } from 'vue3-toastify'
 
 export default {
   name: 'ProdutosView',
@@ -196,6 +187,7 @@ export default {
   data() {
     return {
       dialog: false,
+      idProdutoEdicao: null as string | null,
 
       filtroNome: '',
       filtroStatus: null as string | null,
@@ -238,6 +230,7 @@ export default {
         { title: 'Categoria', key: 'categoria.nome' },
         { title: 'Unidade', key: 'unidade_medida' },
         { title: 'Status', key: 'ativo' },
+        { title: 'Ações', key: 'acoes', sortable: false },
       ],
     }
   },
@@ -272,7 +265,7 @@ export default {
         this.precoMax !== null &&
         Number(this.precoMin) > Number(this.precoMax)
       ) {
-        alert('O preço mínimo não pode ser maior que o preço máximo.')
+        toast.warning('O preço mínimo não pode ser maior que o preço máximo.')
         return
       }
 
@@ -289,30 +282,61 @@ export default {
         this.produtos = response.data
       } catch (error) {
         console.error('Erro ao filtrar produtos:', error)
-        alert('Não foi possível filtrar os produtos.')
+        toast.error('Não foi possível filtrar os produtos.')
       }
     },
 
-    async salvarProduto() {
-      try {
-        await api.post('/produtos', {
-          codigo_produto: this.produto.codigo_produto,
-          nome: this.produto.nome,
-          descricao: this.produto.descricao,
-          unidade_medida: this.produto.unidade_medida,
-          estoque_minimo: Number(this.produto.estoque_minimo),
-          idcategoria: this.produto.idcategoria,
-          perecivel: this.produto.perecivel,
-        })
+    abrirCadastro() {
+      this.limparFormulario()
+      this.dialog = true
+    },
 
-        alert('Produto cadastrado com sucesso!')
+    editarProduto(item) {
+      const dados = item.raw || item
+
+      this.idProdutoEdicao = dados.idproduto
+
+      this.produto = {
+        codigo_produto: dados.codigo_produto,
+        nome: dados.nome,
+        descricao: dados.descricao || '',
+        unidade_medida: dados.unidade_medida,
+        estoque_minimo: Number(dados.estoque_minimo),
+        idcategoria: dados.categoria?.idcategoria || null,
+        perecivel: dados.perecivel,
+      }
+
+      this.dialog = true
+    },
+
+    async salvarProduto() {
+      const dadosProduto = {
+        codigo_produto: this.produto.codigo_produto,
+        nome: this.produto.nome,
+        descricao: this.produto.descricao,
+        unidade_medida: this.produto.unidade_medida,
+        estoque_minimo: Number(this.produto.estoque_minimo),
+        idcategoria: this.produto.idcategoria,
+        perecivel: this.produto.perecivel,
+      }
+
+      try {
+        if (this.idProdutoEdicao) {
+          await api.patch(`/produtos/${this.idProdutoEdicao}`, dadosProduto)
+
+          toast.success('Produto atualizado com sucesso!')
+        } else {
+          await api.post('/produtos', dadosProduto)
+
+          toast.success('Produto cadastrado com sucesso!')
+        }
 
         await this.carregarProdutos()
         this.limparFormulario()
         this.dialog = false
       } catch (error) {
-        console.error('Erro ao cadastrar produto:', error)
-        alert('Não foi possível cadastrar o produto.')
+        console.error('Erro ao salvar produto:', error)
+        toast.error('Não foi possível salvar o produto.')
       }
     },
 
@@ -326,6 +350,7 @@ export default {
         idcategoria: null,
         perecivel: true,
       }
+      this.idProdutoEdicao = null
     },
   },
 }
