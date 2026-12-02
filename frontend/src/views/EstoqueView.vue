@@ -14,7 +14,8 @@
         </template>
 
         <template #item.saldo="{ item }">
-          {{ item.quantidade }} {{ item.recebimentoitem.lote.produto.unidade_medida }}
+          {{ formatarQuantidade(item.quantidade) }}
+          {{ item.recebimentoitem.lote.produto.unidade_medida }}
         </template>
       </v-data-table>
     </v-container>
@@ -24,7 +25,7 @@
 <script lang="ts">
 import AppLayout from '@/layouts/AppLayout.vue'
 import api from '@/services/api'
-import { formatarData } from '@/services/formatar'
+import { formatarData, formatarQuantidade } from '@/services/formatar'
 
 export default {
   name: 'EstoqueView',
@@ -48,6 +49,6 @@ export default {
     this.saldos = (await api.get('/estoque-saldos')).data
   },
 
-  methods: { formatarData },
+  methods: { formatarData, formatarQuantidade },
 }
 </script>
