@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 import { DataSource, EntityManager } from 'typeorm';
 
@@ -26,10 +25,7 @@ export class RecebimentosRepository {
     itens: Partial<RecebimentosItens>[],
     manager: EntityManager,
   ) {
-    const recebimentosItens = manager.create(
-      RecebimentosItens,
-      itens,
-    );
+    const recebimentosItens = manager.create(RecebimentosItens, itens);
 
     return manager.save(recebimentosItens);
   }
@@ -46,8 +42,12 @@ export class RecebimentosRepository {
     });
   }
 
-  async findById(id: string) {
-    return this.dataSource.getRepository(Recebimentos).findOne({
+  async findById(id: string, manager?: EntityManager) {
+    const repository = (manager ?? this.dataSource.manager).getRepository(
+      Recebimentos,
+    );
+
+    return repository.findOne({
       where: { idrecebimento: id },
       relations: {
         fornecedor: true,
@@ -56,10 +56,7 @@ export class RecebimentosRepository {
     });
   }
 
-  async findItensByRecebimento(
-    id: string,
-    manager: EntityManager,
-  ) {
+  async findItensByRecebimento(id: string, manager: EntityManager) {
     return manager.getRepository(RecebimentosItens).find({
       where: {
         recebimento: { idrecebimento: id },
@@ -72,30 +69,38 @@ export class RecebimentosRepository {
     });
   }
 
-  async findHistoricoCustosPorFornecedor(idfornecedor?: number) {
-  const query = this.dataSource
-    .getRepository(RecebimentosItens)
-    .createQueryBuilder('item')
-    .innerJoin('item.recebimento', 'recebimento')
-    .innerJoin('recebimento.fornecedor', 'fornecedor')
-    .innerJoin('item.lote', 'lote')
-    .innerJoin('lote.produto', 'produto')
-    .select('fornecedor.idfornecedor', 'idfornecedor')
-    .addSelect('fornecedor.razao_social', 'fornecedor')
-    .addSelect('produto.idproduto', 'idproduto')
-    .addSelect('produto.nome', 'produto')
-    .addSelect('lote.numero_lote', 'numero_lote')
-    .addSelect('recebimento.data_recebimento', 'data_recebimento')
-    .addSelect('item.quantidade_recebida', 'quantidade_recebida')
-    .addSelect('item.preco_custo', 'preco_custo')
-    .orderBy('recebimento.data_recebimento', 'DESC');
-
-  if (idfornecedor) {
-    query.andWhere('fornecedor.idfornecedor = :idfornecedor', {
-      idfornecedor,
+  async findItensByProduto(idproduto: string) {
+    return this.dataSource.getRepository(RecebimentosItens).find({
+      where: { lote: { produto: { idproduto } } },
+      relations: { lote: true },
+      order: { idrecebimento_item: 'DESC' },
     });
   }
 
-  return query.getRawMany();
-}
+  async findHistoricoCustosPorFornecedor(idfornecedor?: number) {
+    const query = this.dataSource
+      .getRepository(RecebimentosItens)
+      .createQueryBuilder('item')
+      .innerJoin('item.recebimento', 'recebimento')
+      .innerJoin('recebimento.fornecedor', 'fornecedor')
+      .innerJoin('item.lote', 'lote')
+      .innerJoin('lote.produto', 'produto')
+      .select('fornecedor.idfornecedor', 'idfornecedor')
+      .addSelect('fornecedor.razao_social', 'fornecedor')
+      .addSelect('produto.idproduto', 'idproduto')
+      .addSelect('produto.nome', 'produto')
+      .addSelect('lote.numero_lote', 'numero_lote')
+      .addSelect('recebimento.data_recebimento', 'data_recebimento')
+      .addSelect('item.quantidade_recebida', 'quantidade_recebida')
+      .addSelect('item.preco_custo', 'preco_custo')
+      .orderBy('recebimento.data_recebimento', 'DESC');
+
+    if (idfornecedor) {
+      query.andWhere('fornecedor.idfornecedor = :idfornecedor', {
+        idfornecedor,
+      });
+    }
+
+    return query.getRawMany();
+  }
 }

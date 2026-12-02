@@ -18,9 +18,7 @@ import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
 @Controller('recebimentos')
 @UseGuards(JwtAuthGuard)
 export class RecebimentosController {
-  constructor(
-    private readonly recebimentosService: RecebimentosService,
-  ) {}
+  constructor(private readonly recebimentosService: RecebimentosService) {}
 
   @Get()
   findAll() {
@@ -29,12 +27,17 @@ export class RecebimentosController {
 
   @Get('fornecedor/:idfornecedor/historico-custos')
   consultarHistoricoCustosPorFornecedor(
-  @Param('idfornecedor', ParseIntPipe) idfornecedor: number,
+    @Param('idfornecedor', ParseIntPipe) idfornecedor: number,
   ) {
-  return this.recebimentosService.consultarHistoricoCustosPorFornecedor(
-    idfornecedor,
-  );
-}
+    return this.recebimentosService.consultarHistoricoCustosPorFornecedor(
+      idfornecedor,
+    );
+  }
+
+  @Get('itens/produto/:idproduto')
+  findItensByProduto(@Param('idproduto', ParseIntPipe) idproduto: number) {
+    return this.recebimentosService.findItensByProduto(idproduto);
+  }
 
   @Get(':id')
   findById(@Param('id') id: string) {
@@ -46,9 +49,6 @@ export class RecebimentosController {
     @Body() data: CreateRecebimentoDto,
     @Req() request: Request & { user: { idusuario: string } },
   ) {
-    return this.recebimentosService.create(
-      data,
-      request.user.idusuario,
-    );
+    return this.recebimentosService.create(data, request.user.idusuario);
   }
 }

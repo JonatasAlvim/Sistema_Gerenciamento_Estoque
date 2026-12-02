@@ -25,16 +25,14 @@ export class RecebimentosService {
     return this.recebimentosRepository.findAll();
   }
 
-async findById(id: string) {
-  const recebimento = await this.recebimentosRepository.findById(id);
+  async findById(id: string) {
+    const recebimento = await this.recebimentosRepository.findById(id);
 
-  if (!recebimento) {
-    throw new NotFoundException('Recebimento não encontrado.');
-  }
+    if (!recebimento) {
+      throw new NotFoundException('Recebimento não encontrado.');
+    }
 
-  const itens = await this.dataSource
-    .getRepository(RecebimentosItens)
-    .find({
+    const itens = await this.dataSource.getRepository(RecebimentosItens).find({
       where: {
         recebimento: { idrecebimento: id },
       },
@@ -45,25 +43,23 @@ async findById(id: string) {
       },
     });
 
-  return {
-    ...recebimento,
-    itens,
-  };
-}
-
-async consultarHistoricoCustosPorFornecedor(idfornecedor: number) {
-  const fornecedor = await this.fornecedoresRepository.findById(
-    idfornecedor,
-  );
-
-  if (!fornecedor) {
-    throw new NotFoundException('Fornecedor não encontrado.');
+    return {
+      ...recebimento,
+      itens,
+    };
   }
 
-  return this.recebimentosRepository.findHistoricoCustosPorFornecedor(
-    idfornecedor,
-  );
-}
+  async consultarHistoricoCustosPorFornecedor(idfornecedor: number) {
+    const fornecedor = await this.fornecedoresRepository.findById(idfornecedor);
+
+    if (!fornecedor) {
+      throw new NotFoundException('Fornecedor não encontrado.');
+    }
+
+    return this.recebimentosRepository.findHistoricoCustosPorFornecedor(
+      idfornecedor,
+    );
+  }
 
   async create(data: CreateRecebimentoDto, idusuario: string) {
     const fornecedor = await this.fornecedoresRepository.findById(
@@ -75,12 +71,11 @@ async consultarHistoricoCustosPorFornecedor(idfornecedor: number) {
     }
 
     return this.dataSource.transaction(async (manager) => {
-      const recebimento =
-        await this.recebimentosRepository.createRecebimento(
-          fornecedor.idfornecedor,
-          idusuario,
-          manager,
-        );
+      const recebimento = await this.recebimentosRepository.createRecebimento(
+        fornecedor.idfornecedor,
+        idusuario,
+        manager,
+      );
 
       const itens = [];
 
@@ -91,9 +86,7 @@ async consultarHistoricoCustosPorFornecedor(idfornecedor: number) {
         );
 
         if (!lote) {
-          throw new NotFoundException(
-            `Lote ${item.idlote} não encontrado.`,
-          );
+          throw new NotFoundException(`Lote ${item.idlote} não encontrado.`);
         }
 
         const esperada = Number(item.quantidade_esperada);
@@ -117,10 +110,10 @@ async consultarHistoricoCustosPorFornecedor(idfornecedor: number) {
 
       await this.recebimentosRepository.createItens(itens, manager);
 
-      const recebimentoSalvo =
-        await this.recebimentosRepository.findById(
-          recebimento.idrecebimento,
-        );
+      const recebimentoSalvo = await this.recebimentosRepository.findById(
+        recebimento.idrecebimento,
+        manager,
+      );
 
       const itensSalvos =
         await this.recebimentosRepository.findItensByRecebimento(
@@ -133,5 +126,8 @@ async consultarHistoricoCustosPorFornecedor(idfornecedor: number) {
         itens: itensSalvos,
       };
     });
+  }
+  async findItensByProduto(idproduto: number) {
+    return this.recebimentosRepository.findItensByProduto(String(idproduto));
   }
 }
