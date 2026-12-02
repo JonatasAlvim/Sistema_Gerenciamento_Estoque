@@ -8,8 +8,9 @@ import {
   Min,
   MaxLength,
   IsIn,
+  IsDateString,
+  ValidateIf,
 } from 'class-validator';
-
 export class CreateProdutoDto {
   @IsString()
   @IsNotEmpty()
@@ -45,4 +46,15 @@ export class CreateProdutoDto {
   @IsOptional()
   @IsBoolean()
   perecivel?: boolean;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  preco: number;
+
+  @ValidateIf((o) => o.perecivel !== false)
+  @IsDateString(
+    {},
+    { message: 'Data de validade é obrigatória para produtos perecíveis.' },
+  )
+  data_validade?: string;
 }

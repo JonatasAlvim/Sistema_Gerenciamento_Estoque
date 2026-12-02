@@ -2,7 +2,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
-  BadRequestException
+  BadRequestException,
 } from '@nestjs/common';
 
 import { CreateProdutoDto } from './dto/create-produto.dto';
@@ -22,18 +22,18 @@ export class ProdutosService {
     private readonly usuariosRepository: UsuariosRepository,
   ) {}
 
-async findAll(filtros: FindProdutosQueryDto) {
-  if (
-    filtros.precoMin !== undefined &&
-    filtros.precoMax !== undefined &&
-    filtros.precoMin > filtros.precoMax
-  ) {
-    throw new BadRequestException(
-      'O preço mínimo não pode ser maior que o preço máximo.',
-    );
-  }
+  async findAll(filtros: FindProdutosQueryDto) {
+    if (
+      filtros.precoMin !== undefined &&
+      filtros.precoMax !== undefined &&
+      filtros.precoMin > filtros.precoMax
+    ) {
+      throw new BadRequestException(
+        'O preço mínimo não pode ser maior que o preço máximo.',
+      );
+    }
 
-  return this.produtosRepository.findAll(filtros);
+    return this.produtosRepository.findAll(filtros);
   }
 
   async findById(id: string) {
@@ -56,15 +56,8 @@ async findAll(filtros: FindProdutosQueryDto) {
     return produto;
   }
 
-  async create(
-    createProdutoDto: CreateProdutoDto,
-    idusuario: string,
-  ) {
-    const {
-      codigo_produto,
-      idcategoria,
-      ...dadosProduto
-    } = createProdutoDto;
+  async create(createProdutoDto: CreateProdutoDto, idusuario: string) {
+    const { codigo_produto, idcategoria, ...dadosProduto } = createProdutoDto;
 
     const produtoExistente =
       await this.produtosRepository.findByCodeIncludingInactive(codigo_produto);
@@ -73,15 +66,13 @@ async findAll(filtros: FindProdutosQueryDto) {
       throw new ConflictException('Código de produto já cadastrado.');
     }
 
-    const categoria =
-      await this.categoriasRepository.findById(idcategoria);
+    const categoria = await this.categoriasRepository.findById(idcategoria);
 
     if (!categoria) {
       throw new NotFoundException('Categoria não encontrada.');
     }
 
-    const usuario =
-      await this.usuariosRepository.findById(idusuario);
+    const usuario = await this.usuariosRepository.findById(idusuario);
 
     if (!usuario) {
       throw new NotFoundException('Usuário não encontrado.');
@@ -91,6 +82,7 @@ async findAll(filtros: FindProdutosQueryDto) {
       ...dadosProduto,
       codigo_produto,
       estoque_minimo: String(dadosProduto.estoque_minimo ?? 0),
+      preco: String(dadosProduto.preco),
       categoria,
       usuario,
     });
@@ -100,52 +92,56 @@ async findAll(filtros: FindProdutosQueryDto) {
     return this.produtosRepository.findById(produtoSalvo.idproduto);
   }
 
-async update(id: string, updateProdutoDto: UpdateProdutoDto) {
-  const produto = await this.findById(id);
+  async update(id: string, updateProdutoDto: UpdateProdutoDto) {
+    const produto = await this.findById(id);
 
-  const {
-    codigo_produto,
-    idcategoria,
-    estoque_minimo,
-    ...dadosProduto
-  } = updateProdutoDto;
+    const {
+      codigo_produto,
+      idcategoria,
+      estoque_minimo,
+      preco,
+      ...dadosProduto
+    } = updateProdutoDto;
 
-  if (codigo_produto && codigo_produto !== produto.codigo_produto) {
-    const produtoExistente =
-      await this.produtosRepository.findByCode(codigo_produto);
+    if (codigo_produto && codigo_produto !== produto.codigo_produto) {
+      const produtoExistente =
+        await this.produtosRepository.findByCode(codigo_produto);
 
-    if (produtoExistente) {
-      throw new ConflictException('Código de produto já cadastrado.');
+      if (produtoExistente) {
+        throw new ConflictException('Código de produto já cadastrado.');
+      }
+
+      produto.codigo_produto = codigo_produto;
     }
 
-    produto.codigo_produto = codigo_produto;
-  }
+    if (idcategoria !== undefined) {
+      const categoria = await this.categoriasRepository.findById(idcategoria);
 
-  if (idcategoria !== undefined) {
-    const categoria =
-      await this.categoriasRepository.findById(idcategoria);
+      if (!categoria) {
+        throw new NotFoundException('Categoria não encontrada.');
+      }
 
-    if (!categoria) {
-      throw new NotFoundException('Categoria não encontrada.');
+      produto.categoria = categoria;
     }
 
-    produto.categoria = categoria;
+    Object.assign(produto, dadosProduto);
+
+    if (estoque_minimo !== undefined) {
+      produto.estoque_minimo = String(estoque_minimo);
+    }
+
+    if (preco !== undefined) {
+      produto.preco = String(preco);
+    }
+
+    return this.produtosRepository.save(produto);
   }
 
-  Object.assign(produto, dadosProduto);
+  async remove(id: string) {
+    const produto = await this.findById(id);
 
-  if (estoque_minimo !== undefined) {
-    produto.estoque_minimo = String(estoque_minimo);
+    produto.ativo = false;
+
+    return this.produtosRepository.save(produto);
   }
-
-  return this.produtosRepository.save(produto);
- }
-
- async remove(id: string) {
-  const produto = await this.findById(id);
-
-  produto.ativo = false;
-
-  return this.produtosRepository.save(produto);
- }
 }
