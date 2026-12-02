@@ -5,11 +5,13 @@ import {
   ParseIntPipe,
   Post,
   Body,
+  UseGuards
 } from '@nestjs/common';
 
 import { LocalizacoesService } from './localizacoes.service';
 import { CreateLocalizacaoDto } from './dto/create-localizacao.dto';
-
+import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
+@UseGuards(JwtAuthGuard)
 @Controller('localizacoes')
 export class LocalizacoesController {
   constructor(

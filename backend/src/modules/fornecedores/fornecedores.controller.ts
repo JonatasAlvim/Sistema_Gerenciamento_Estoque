@@ -5,16 +5,17 @@ import {
   ParseIntPipe,
   Post,
   Body,
+  UseGuards,
 } from '@nestjs/common';
 
 import { FornecedoresService } from './fornecedores.service';
 import { CreateFornecedorDto } from './dto/create-fornecedor.dto';
+import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
 
+@UseGuards(JwtAuthGuard)
 @Controller('fornecedores')
 export class FornecedoresController {
-  constructor(
-    private readonly fornecedoresService: FornecedoresService,
-  ) {}
+  constructor(private readonly fornecedoresService: FornecedoresService) {}
 
   @Get()
   findAll() {

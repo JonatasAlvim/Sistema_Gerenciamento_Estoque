@@ -1,11 +1,11 @@
-import { Controller, Get, Param, ParseIntPipe } from '@nestjs/common';
+import { Controller, Get, Param, ParseIntPipe, UseGuards, } from '@nestjs/common';
 import { EstoqueSaldosService } from './estoque-saldos.service';
 
+import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
+@UseGuards(JwtAuthGuard)
 @Controller('estoque-saldos')
 export class EstoqueSaldosController {
-  constructor(
-    private readonly estoqueSaldosService: EstoqueSaldosService,
-  ) {}
+  constructor(private readonly estoqueSaldosService: EstoqueSaldosService) {}
 
   @Get()
   findAll() {
@@ -25,5 +25,5 @@ export class EstoqueSaldosController {
   @Get('proximos-vencimento')
   findProdutosProximosVencimento() {
     return this.estoqueSaldosService.findProdutosProximosVencimento();
- }
+  }
 }

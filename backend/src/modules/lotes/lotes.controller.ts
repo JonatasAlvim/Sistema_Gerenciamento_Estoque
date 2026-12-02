@@ -4,11 +4,13 @@ import {
   Param,
   Post,
   Body,
+  UseGuards
 } from '@nestjs/common';
 
 import { LotesService } from './lotes.service';
 import { CreateLoteDto } from './dto/create-lote.dto';
-
+import { JwtAuthGuard } from '../AuthModule/guards/jwt-auth.guard';
+@UseGuards(JwtAuthGuard)
 @Controller('lotes')
 export class LotesController {
   constructor(

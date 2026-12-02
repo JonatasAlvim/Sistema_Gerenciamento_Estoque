@@ -1,20 +1,12 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Body,
-  Param,
-  ParseIntPipe,
-} from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, UseGuards } from '@nestjs/common';
 
 import { EnderecoService } from './endereco.service';
 import { CreateEnderecoDto } from './dto/create-endereco.dto';
-
+import { JwtAuthGuard } from '../../AuthModule/guards/jwt-auth.guard';
+@UseGuards(JwtAuthGuard)
 @Controller('enderecos')
 export class EnderecoController {
-  constructor(
-    private readonly enderecoService: EnderecoService,
-  ) {}
+  constructor(private readonly enderecoService: EnderecoService) {}
 
   @Get()
   findAll() {
