@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Produtos } from '../../../entities/produtos.entity';
+import { InformacoesNutricionais } from '../../../entities/InformacoesNutricionais.entity';
+import { NutricionalDto } from '../dto/nutricional.dto';
 @Injectable()
 export class ProdutosRepository {
   constructor(
@@ -94,7 +96,29 @@ export class ProdutosRepository {
     return this.repository.create(data);
   }
 
-  save(produto: Produtos): Promise<Produtos> {
-    return this.repository.save(produto);
+  findNutricional(idproduto: string) {
+    return this.repository.manager.findOne(InformacoesNutricionais, {
+      where: { produto: { idproduto } },
+    });
+  }
+
+  save(produto: Produtos, nutricional?: NutricionalDto): Promise<Produtos> {
+    return this.repository.manager.transaction(async (manager) => {
+      const salvo = await manager.save(produto);
+
+      if (nutricional) {
+        const atual = await manager.findOne(InformacoesNutricionais, {
+          where: { produto: { idproduto: salvo.idproduto } },
+        });
+
+        await manager.save(InformacoesNutricionais, {
+          ...atual,
+          ...nutricional,
+          produto: { idproduto: salvo.idproduto },
+        });
+      }
+
+      return salvo;
+    });
   }
 }

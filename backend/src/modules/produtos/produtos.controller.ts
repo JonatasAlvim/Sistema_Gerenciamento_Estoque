@@ -9,6 +9,7 @@ import {
   Patch,
   Delete,
   Query,
+  ParseIntPipe,
 } from '@nestjs/common';
 
 import { Request } from 'express';
@@ -28,15 +29,13 @@ interface AuthenticatedRequest extends Request {
 }
 @Controller('produtos')
 export class ProdutosController {
-  constructor(
-    private readonly produtosService: ProdutosService,
-  ) {}
+  constructor(private readonly produtosService: ProdutosService) {}
 
   @Get()
   findAll(@Query() filtros: FindProdutosQueryDto) {
-  return this.produtosService.findAll(filtros);
+    return this.produtosService.findAll(filtros);
   }
-  
+
   @Get('codigo/:codigo')
   findByCode(@Param('codigo') codigo: string) {
     return this.produtosService.findByCode(codigo);
@@ -45,6 +44,11 @@ export class ProdutosController {
   @Get(':id')
   findById(@Param('id') id: string) {
     return this.produtosService.findById(id);
+  }
+
+  @Get(':id/nutricional')
+  findNutricional(@Param('id', ParseIntPipe) id: number) {
+    return this.produtosService.findNutricional(String(id));
   }
 
   @UseGuards(JwtAuthGuard)
@@ -61,10 +65,7 @@ export class ProdutosController {
 
   @UseGuards(JwtAuthGuard)
   @Patch(':id')
-  update(
-    @Param('id') id: string,
-    @Body() updateProdutoDto: UpdateProdutoDto,
-  ) {
+  update(@Param('id') id: string, @Body() updateProdutoDto: UpdateProdutoDto) {
     return this.produtosService.update(id, updateProdutoDto);
   }
 
@@ -73,4 +74,4 @@ export class ProdutosController {
   remove(@Param('id') id: string) {
     return this.produtosService.remove(id);
   }
- }
+}

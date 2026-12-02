@@ -10,7 +10,11 @@ import {
   IsIn,
   IsDateString,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
+
+import { Type } from 'class-transformer';
+import { NutricionalDto } from './nutricional.dto';
 export class CreateProdutoDto {
   @IsString()
   @IsNotEmpty()
@@ -57,4 +61,9 @@ export class CreateProdutoDto {
     { message: 'Data de validade é obrigatória para produtos perecíveis.' },
   )
   data_validade?: string;
+
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => NutricionalDto)
+  nutricional?: NutricionalDto;
 }

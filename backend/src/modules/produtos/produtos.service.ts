@@ -65,8 +65,12 @@ export class ProdutosService {
     return produto;
   }
 
+  findNutricional(id: string) {
+    return this.produtosRepository.findNutricional(id);
+  }
+
   async create(createProdutoDto: CreateProdutoDto, idusuario: string) {
-    const { codigo_produto, idcategoria, ...dadosProduto } = createProdutoDto;
+    const { codigo_produto, idcategoria, nutricional, ...dadosProduto } = createProdutoDto;
 
     const produtoExistente =
       await this.produtosRepository.findByCodeIncludingInactive(codigo_produto);
@@ -96,7 +100,7 @@ export class ProdutosService {
       usuario,
     });
 
-    const produtoSalvo = await this.produtosRepository.save(produto);
+    const produtoSalvo = await this.produtosRepository.save(produto, nutricional);
 
     return this.produtosRepository.findById(produtoSalvo.idproduto);
   }
@@ -109,6 +113,7 @@ export class ProdutosService {
       idcategoria,
       estoque_minimo,
       preco,
+      nutricional,
       ...dadosProduto
     } = updateProdutoDto;
 
@@ -145,7 +150,7 @@ export class ProdutosService {
       produto.preco = String(preco);
     }
 
-    return this.produtosRepository.save(produto);
+    return this.produtosRepository.save(produto, nutricional);
   }
 
   async remove(id: string) {
