@@ -89,11 +89,23 @@
 
       <!-- Ações -->
       <template v-slot:item.acoes="{ item }">
-        <v-btn size="small" variant="text" color="primary" @click="editarProduto(item)">
-          <span style="font-size: 22px">✎</span>
+        <v-btn
+          v-if="(item.raw || item).ativo"
+          size="small"
+          variant="text"
+          color="primary"
+          @click="editarProduto(item)"
+        >
+          <v-icon>mdi-pencil</v-icon>
         </v-btn>
 
-        <v-btn size="small" variant="text" color="error" @click="confirmarExclusao(item)">
+        <v-btn
+          v-if="(item.raw || item).ativo"
+          size="small"
+          variant="text"
+          color="error"
+          @click="confirmarExclusao(item)"
+        >
           <v-icon>mdi-delete-outline</v-icon>
         </v-btn>
       </template>

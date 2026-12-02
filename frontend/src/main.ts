@@ -21,6 +21,14 @@ const vuetify = createVuetify({
   icons: {
     defaultSet: 'mdi',
   },
+  theme: {
+    defaultTheme: 'light',
+    themes: {
+      light: {
+        colors: { primary: '#2E7D32' },
+      },
+    },
+  },
 })
 
 app.use(pinia)
