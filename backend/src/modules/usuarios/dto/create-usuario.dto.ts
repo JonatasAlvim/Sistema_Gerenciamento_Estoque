@@ -1,15 +1,19 @@
 import {
   IsEmail,
-  IsInt,
   IsNotEmpty,
   IsString,
   Length,
   MaxLength,
-  Min,
   MinLength,
   Matches,
+  IsDefined,
+  ValidateNested,
 } from 'class-validator';
 
+import { Type } from 'class-transformer';
+
+import { CreateEnderecoDto } from '../../geografia/endereco/dto/create-endereco.dto';
+import { ContatoDto } from './contato.dto';
 export class CreateUsuarioDto {
   @IsString()
   @IsNotEmpty()
@@ -32,7 +36,13 @@ export class CreateUsuarioDto {
   @MaxLength(72)
   senha: string;
 
-  @IsInt()
-  @Min(1)
-  idendereco: number;
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => CreateEnderecoDto)
+  endereco: CreateEnderecoDto;
+
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => ContatoDto)
+  contato: ContatoDto;
 }

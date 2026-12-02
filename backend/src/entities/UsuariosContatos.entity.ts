@@ -18,7 +18,7 @@ import { Contatos } from "./contatos.entity";
 
     @ManyToOne(() => Contatos, { nullable: false, onDelete: 'CASCADE'} )
         @JoinColumn({ name: 'idcontato'})
-            constato: Contatos;
+            contato: Contatos;
 
     @Column({type: 'timestamptz', default: () => 'now()'})
     criado_em: Date;

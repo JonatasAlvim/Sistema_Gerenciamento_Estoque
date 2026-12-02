@@ -6,57 +6,135 @@ import {
 
 import * as bcrypt from 'bcrypt';
 
+import { DataSource, EntityManager } from 'typeorm';
 import { UsuariosRepository } from './repositories/usuarios.repository';
-import { EnderecoRepository } from '../geografia/endereco/repositories/endereco.repository';
 import { CreateUsuarioDto } from './dto/create-usuario.dto';
+import { Usuarios } from '../../entities/usuarios.entity';
+import { Endereco } from '../../entities/endereco.entity';
+import { Cidade } from '../../entities/cidade.entity';
+import { Contatos } from '../../entities/contatos.entity';
+import { UsuariosContatos } from '../../entities/UsuariosContatos.entity';
+import { UpdateUsuarioDto } from './dto/update-usuario.dto';
 
 @Injectable()
 export class UsuariosService {
   constructor(
+    private readonly dataSource: DataSource,
     private readonly usuariosRepository: UsuariosRepository,
-    private readonly enderecoRepository: EnderecoRepository,
   ) {}
 
-  async create(createUsuarioDto: CreateUsuarioDto) {
-    const {
-      senha,
-      idendereco,
-      ...dadosUsuario
-    } = createUsuarioDto;
+  async findAll(pagina: number, limite: number) {
+    const [usuarios, total] = await this.usuariosRepository.findPaginado(
+      pagina,
+      limite,
+    );
+    const contatos = await this.usuariosRepository.findContatos(
+      usuarios.map((u) => u.idusuario),
+    );
 
-    const emailExistente =
-      await this.usuariosRepository.findByEmail(dadosUsuario.email);
+    const dados = usuarios.map((usuario) => ({
+      ...usuario,
+      contato: contatos.find((c) => c.idusuario === usuario.idusuario)?.contato,
+    }));
 
-    if (emailExistente) {
+    return { dados, total, pagina, limite };
+  }
+
+  async create(dto: CreateUsuarioDto) {
+    const { senha, endereco, contato, ...dados } = dto;
+
+    if (await this.usuariosRepository.findByEmail(dados.email)) {
       throw new ConflictException('E-mail já cadastrado.');
     }
 
-    const cpfExistente =
-      await this.usuariosRepository.findByCpf(dadosUsuario.cpf);
-
-    if (cpfExistente) {
+    if (await this.usuariosRepository.findByCpf(dados.cpf)) {
       throw new ConflictException('CPF já cadastrado.');
     }
 
-    const endereco =
-      await this.enderecoRepository.findById(String(idendereco));
+    const senha_hash = await bcrypt.hash(senha, 10);
 
-    if (!endereco) {
-      throw new NotFoundException('Endereço não encontrado.');
+    return this.dataSource.transaction(async (manager) => {
+      await this.validarCidade(endereco.idcidade, manager);
+
+      const { idcidade, ...dadosEndereco } = endereco;
+      const novoEndereco = await manager.save(Endereco, {
+        ...dadosEndereco,
+        cidade: { idcidade },
+      });
+
+      const usuario = await manager.save(Usuarios, {
+        ...dados,
+        senha_hash,
+        endereco: { idendereco: novoEndereco.idendereco },
+      });
+
+      const novoContato = await manager.save(Contatos, { ...contato });
+
+      await manager.insert(UsuariosContatos, {
+        idusuario: usuario.idusuario,
+        idcontato: novoContato.idcontato,
+      });
+
+      return {
+        idusuario: usuario.idusuario,
+        nome: dados.nome,
+        email: dados.email,
+      };
+    });
+  }
+
+  async update(id: string, dto: UpdateUsuarioDto) {
+    const usuario = await this.usuariosRepository.findById(id);
+
+    if (!usuario) {
+      throw new NotFoundException('Usuário não encontrado.');
     }
 
-    const senhaHash = await bcrypt.hash(senha, 10);
+    const { endereco, contato, nome, email } = dto;
 
-    const usuario = this.usuariosRepository.create({
-      ...dadosUsuario,
-      senha_hash: senhaHash,
-      endereco,
+    if (email && email !== usuario.email) {
+      if (await this.usuariosRepository.findByEmail(email)) {
+        throw new ConflictException('E-mail já cadastrado.');
+      }
+    }
+
+    await this.dataSource.transaction(async (manager) => {
+      if (nome || email) {
+        await manager.update(Usuarios, id, { nome, email });
+      }
+
+      if (endereco) {
+        await this.validarCidade(endereco.idcidade, manager);
+        const { idcidade, ...dadosEndereco } = endereco;
+        await manager.update(Endereco, usuario.endereco.idendereco, {
+          ...dadosEndereco,
+          cidade: { idcidade },
+        });
+      }
+
+      if (contato) {
+        const vinculo = await manager.findOneBy(UsuariosContatos, {
+          idusuario: id,
+        });
+
+        if (vinculo) {
+          await manager.update(Contatos, vinculo.idcontato, { ...contato });
+        } else {
+          const novo = await manager.save(Contatos, { ...contato });
+          await manager.insert(UsuariosContatos, {
+            idusuario: id,
+            idcontato: novo.idcontato,
+          });
+        }
+      }
     });
 
-    const usuarioSalvo = await this.usuariosRepository.save(usuario);
+    return { mensagem: 'Usuário atualizado.' };
+  }
 
-    const { senha_hash, ...usuarioSemSenha } = usuarioSalvo;
-
-    return usuarioSemSenha;
+  private async validarCidade(idcidade: number, manager: EntityManager) {
+    if (!(await manager.findOneBy(Cidade, { idcidade }))) {
+      throw new NotFoundException('Cidade não encontrada.');
+    }
   }
 }
