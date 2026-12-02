@@ -14,7 +14,9 @@ export class ProdutosRepository {
     status?: string;
     precoMin?: number;
     precoMax?: number;
-  }): Promise<Produtos[]> {
+    pagina?: number;
+    limite?: number;
+  }) {
     const query = this.repository
       .createQueryBuilder('produto')
       .leftJoinAndSelect('produto.categoria', 'categoria')
@@ -49,9 +51,15 @@ export class ProdutosRepository {
       });
     }
 
-    query.orderBy('produto.nome', 'ASC');
+    const pagina = filtros?.pagina ?? 1;
+    const limite = filtros?.limite ?? 10;
 
-    return query.getMany();
+    query
+      .orderBy('produto.nome', 'ASC')
+      .skip((pagina - 1) * limite)
+      .take(limite);
+
+    return query.getManyAndCount();
   }
 
   findById(id: string): Promise<Produtos | null> {

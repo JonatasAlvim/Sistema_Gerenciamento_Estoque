@@ -1,10 +1,4 @@
-import {
-  IsIn,
-  IsOptional,
-  IsString,
-  IsNumber,
-  Min,
-} from 'class-validator';
+import { IsIn, IsOptional, IsString, IsNumber, Min, IsInt, Max } from 'class-validator';
 
 import { Type } from 'class-transformer';
 
@@ -28,4 +22,17 @@ export class FindProdutosQueryDto {
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   precoMax?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  pagina?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  limite?: number;
 }

@@ -33,7 +33,16 @@ export class ProdutosService {
       );
     }
 
-    return this.produtosRepository.findAll(filtros);
+    const pagina = filtros.pagina ?? 1;
+    const limite = filtros.limite ?? 10;
+
+    const [dados, total] = await this.produtosRepository.findAll({
+      ...filtros,
+      pagina,
+      limite,
+    });
+
+    return { dados, total, pagina, limite };
   }
 
   async findById(id: string) {
