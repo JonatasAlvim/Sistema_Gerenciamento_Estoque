@@ -1,7 +1,7 @@
 <template>
   <v-main class="bg-grey-lighten-4">
-    <v-container class="fill-height" fluid>
-      <v-row align="center" justify="center">
+    <v-container class="d-flex align-center justify-center" style="min-height: 100vh" fluid>
+      <v-row justify="center" class="w-100">
         <v-col cols="12" sm="8" md="5" lg="4">
           <v-card class="pa-6" elevation="4">
             <v-card-title class="text-h5 text-center"> Estoque </v-card-title>
